@@ -1591,7 +1591,7 @@ const handleLogout = () => {
                   {t.email}: mahasahyadri.press@gmail.com <br />
                 </p>
               </div>
-
+              
 <div>
   <h3 style={{ color: '#fff', marginBottom: '6px', fontSize: '14px' }}>
     {t.follow}
@@ -1603,6 +1603,11 @@ const handleLogout = () => {
   </p>
 </div>
             </div>
+            <div style={{ textAlign: 'center', padding: '10px 0 14px' }}>
+  <a href="/about" style={{ color: '#fff', margin: '0 12px' }}>About Us</a>
+  <a href="/contact" style={{ color: '#fff', margin: '0 12px' }}>Contact Us</a>
+  <a href="/privacy-policy" style={{ color: '#fff', margin: '0 12px' }}>Privacy Policy</a>
+</div>
             <div style={{ textAlign: 'center', color: 'rgba(255,255,255,0.7)', paddingBottom: '18px' }}>
              © <span id="footerYear">
           {language === 'mr'
