@@ -229,7 +229,45 @@ const [isTranslating, setIsTranslating] = useState(false);
         .gallery img { height: 150px; width: 220px; border-radius: 8px; object-fit: cover; box-shadow: 0 2px 8px rgba(0,0,0,0.15); flex: 0 0 auto; cursor: pointer; transition: all 0.3s; }
         .gallery img:hover { transform: scale(1.05); box-shadow: 0 4px 12px rgba(0,0,0,0.25); }
         .gallery img.active { outline: 3px solid #27A4F3; }
-        .footer { background: linear-gradient(135deg, #1d74bb 0%, #1665a8 100%); color: white; padding: 24px 0; margin-top: 40px; }
+       .footer { background: linear-gradient(135deg, #1d74bb 0%, #1665a8 100%); color: white; padding: 24px 0 18px; margin-top: 24px; font-size: 13px; }
+       /* ===== FOOTER LINKS ===== */
+.footer-links {
+  padding: 16px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 25px;
+  flex-wrap: wrap;
+  font-size: 15px;
+}
+.footer-links a { color: #fff; text-decoration: none; }
+.footer-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.footer-email {
+  font-size: 15px;
+  color: rgba(255,255,255,0.85);
+}
+
+@media (max-width: 640px) {
+  .footer-links {
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    gap: 18px;
+  }
+  .footer-col {
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .footer-email {
+    font-size: 14px;
+    word-break: break-all;
+  }
+}
         @media (max-width: 768px) {
           .news-title { font-size: 22px; }
           .news-card { padding: 16px; }
@@ -319,54 +357,69 @@ const [isTranslating, setIsTranslating] = useState(false);
         </div>
       </div>
 
-      {/* Footer */}
-      <div className="footer">
-        <div className="container">
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '20px', padding: '20px 0' }}>
-            <div>
-              <h3 style={{ fontSize: '14px', marginBottom: '8px' }}>{t.about}</h3>
-              <p style={{ fontSize: '13px', opacity: 0.9 }}>
-  {t.aboutDesc}
-</p>
-              <span
-                onClick={() => setAboutModal(true)}
-                style={{ color: '#90caf9', fontSize: '13px', cursor: 'pointer', textDecoration: 'underline', marginTop: '6px', display: 'inline-block' }}
-              >
-                 {t.aboutReadMore}
-              </span>
-            </div>
-            <div>
-              <h3 style={{ fontSize: '14px', marginBottom: '8px' }}>{t.contact}</h3>
-              <p style={{ fontSize: '13px', opacity: 0.9 }}>{t.email}: mahasahyadri.press@gmail.com</p>
-              <p style={{ fontSize: '13px', opacity: 0.9 }}>{t.phone}: +91 9881131059</p>
-            </div>
-            <div>
-              <h3 style={{ fontSize: '14px', marginBottom: '8px' }}>{t.feedback}</h3>
-              {/* ✅ Modal open karo — redirect nahi */}
-              <a
-                href="#"
-                onClick={e => { e.preventDefault(); e.stopPropagation(); setFeedbackModal(true); }}
-                style={{
-                  color: '#fff', textDecoration: 'none', cursor: 'pointer',
-                  display: 'inline-flex', alignItems: 'center', gap: '8px',
-                  background: 'rgba(255,255,255,0.15)', padding: '8px 16px',
-                  borderRadius: '20px', fontSize: '13px', fontWeight: 600,
-                  border: '1px solid rgba(255,255,255,0.3)',
-                }}
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-                </svg>
-                {language === 'mr' ? 'तुमची प्रतिक्रिया द्या' : 'Give your feedback'}
-              </a>
-            </div>
-          </div>
-          <div style={{ textAlign: 'center', paddingTop: '20px', fontSize: '13px', opacity: 0.8 }}>
-            © {footerYear} {t.title}. {t.copyright}
-          </div>
-        </div>
-      </div>
+     {/* Footer */}
+<div className="footer">
+  <div className="container">
+    {/* Links row */}
+<div className="footer-links">
+  <a href="/about">
+    {language === 'mr' ? 'आमच्याविषयी' : 'About Us'}
+  </a>
 
+  {/* Contact + Email */}
+  <div className="footer-col">
+    <a href="mailto:mahasahyadri.press@gmail.com">
+      {t.contact}
+    </a>
+    <span className="footer-email">
+      {language === 'mr' ? 'ईमेल' : 'Email'}: mahasahyadri.press@gmail.com
+    </span>
+  </div>
+
+  {/* Feedback + Give your feedback button */}
+  <div className="footer-col">
+    <a
+      href="#"
+      onClick={e => { e.preventDefault(); setFeedbackModal(true); }}
+      style={{ cursor: 'pointer' }}
+    >
+      {language === 'mr' ? 'फीडबॅक' : 'Feedback'}
+    </a>
+
+    <a
+      href="#"
+      onClick={e => { e.preventDefault(); setFeedbackModal(true); }}
+      style={{
+        cursor: 'pointer',
+        display: 'inline-flex', alignItems: 'center', gap: '8px',
+        background: 'rgba(255,255,255,0.15)', padding: '9px 18px',
+        borderRadius: '20px', fontSize: '15px', fontWeight: 600,
+        border: '1px solid rgba(255,255,255,0.3)', transition: 'all 0.3s',
+      }}
+      onMouseEnter={e => (e.currentTarget.style.background = 'rgba(255,255,255,0.25)')}
+      onMouseLeave={e => (e.currentTarget.style.background = 'rgba(255,255,255,0.15)')}
+    >
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+      </svg>
+      {language === 'mr' ? 'तुमची प्रतिक्रिया द्या' : 'Give your feedback'}
+    </a>
+  </div>
+
+  <a href="/contact">
+    {language === 'mr' ? 'संपर्क करा' : 'Contact Us'}
+  </a>
+
+  <a href="/privacy-policy">
+    {language === 'mr' ? 'गोपनीयता धोरण' : 'Privacy Policy'}
+  </a>
+</div>
+
+    <div style={{ textAlign: 'center', color: 'rgba(255,255,255,0.7)', paddingBottom: '18px', borderTop: '1px solid rgba(255,255,255,0.15)', paddingTop: '12px' }}>
+      © {footerYear} {t.title}. {t.copyright}
+    </div>
+  </div>
+</div>
       {/* ===== FEEDBACK MODAL ===== */}
       {feedbackModal && (
         <div

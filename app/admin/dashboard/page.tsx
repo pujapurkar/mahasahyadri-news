@@ -1053,6 +1053,38 @@ const handleLogout = () => {
           .widget-item-title { font-weight: 600; color: #222; }
           .widget-item-meta { font-size: 12px; color: #888; }
           .footer { background: linear-gradient(135deg, #1d74bb 0%, #1665a8 100%); color: white; padding: 24px 0 18px; margin-top: 24px; font-size: 13px; }
+          .footer-links {
+  padding: 16px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 15px;
+}
+.footer-links a { color: #fff; text-decoration: none; }
+.footer-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.footer-email {
+  font-size: 15px;
+  color: rgba(255,255,255,0.85);
+}
+@media (max-width: 640px) {
+  .footer-links {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 25px;
+  }
+  .footer-email {
+    font-size: 14px;
+    word-break: break-all;
+  }
+}
+
           .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 1000; justify-content: center; align-items: center; }
           .modal-overlay.active { display: flex; }
           .modal-content { background: #fff; border-radius: 0; width: 100%; height: 100vh; max-width: 100%; overflow-y: auto; display: flex; flex-direction: column; font-family: 'Noto Sans Devanagari', 'Poppins', sans-serif;}
@@ -1557,63 +1589,49 @@ const handleLogout = () => {
           </div>
         </div>
 
-        {/* Footer */}
+                {/* Footer */}
         <div className="footer">
           <div className="container">
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: '24px', padding: '20px 0' }}>
-             <div>
-                <h3 style={{ color: '#fff', marginBottom: '6px', fontSize: '14px' }}>
-                  {t.about}
-                </h3>
-               <p style={{ color: 'rgba(255,255,255,0.8)', fontSize: '13px', lineHeight: '1.6' }}>
-  {t.aboutDesc}
-</p>
-                <span
-                  onClick={() => setAboutModal(true)}
-                  style={{
-                    color: '#90caf9',
-                    fontSize: '13px',
-                    cursor: 'pointer',
-                    textDecoration: 'underline',
-                    marginTop: '6px',
-                    display: 'inline-block'
-                  }}
-              >
-  {t.aboutReadMore}
-</span>
+
+            {/* Links row */}
+            <div className="footer-links">
+              <a href="/about">
+                {language === 'mr' ? 'आमच्याविषयी' : 'About Us'}
+              </a>
+
+              {/* Contact + Email */}
+              <div className="footer-col">
+                <a href="mailto:mahasahyadri.press@gmail.com">
+                  {t.contact}
+                </a>
+                <span className="footer-email">
+                  {t.email}: mahasahyadri.press@gmail.com
+                </span>
               </div>
 
-              <div>
-                <h3 style={{ color: '#fff', marginBottom: '6px', fontSize: '14px' }}>
-                  {t.contact}
-                </h3>
-                <p>
-                  {t.email}: mahasahyadri.press@gmail.com <br />
-                </p>
+              {/* Follow Us + social links */}
+              <div className="footer-col">
+                <span>{t.follow}</span>
+                <span>
+                  <a href="#">{t.facebook}</a> • <a href="#">{t.instagram}</a> • <a href="#">{t.twitter}</a>
+                </span>
               </div>
-              
-<div>
-  <h3 style={{ color: '#fff', marginBottom: '6px', fontSize: '14px' }}>
-    {t.follow}
-  </h3>
-  <p>
-    <a href="#" style={{ color: '#fff' }}>{t.facebook}</a> • 
-    <a href="#" style={{ color: '#fff' }}>{t.instagram}</a> • 
-    <a href="#" style={{ color: '#fff' }}>{t.twitter}</a>
-  </p>
-</div>
+
+              <a href="/contact">
+                {language === 'mr' ? 'संपर्क करा' : 'Contact Us'}
+              </a>
+
+              <a href="/privacy-policy">
+                {language === 'mr' ? 'गोपनीयता धोरण' : 'Privacy Policy'}
+              </a>
             </div>
-            <div style={{ textAlign: 'center', padding: '10px 0 14px' }}>
-  <a href="/about" style={{ color: '#fff', margin: '0 12px' }}>About Us</a>
-  <a href="/contact" style={{ color: '#fff', margin: '0 12px' }}>Contact Us</a>
-  <a href="/privacy-policy" style={{ color: '#fff', margin: '0 12px' }}>Privacy Policy</a>
-</div>
-            <div style={{ textAlign: 'center', color: 'rgba(255,255,255,0.7)', paddingBottom: '18px' }}>
-             © <span id="footerYear">
-          {language === 'mr'
-            ? toMarathiDigits(new Date().getFullYear().toString())
-            : new Date().getFullYear()}
-        </span> {t.title}. {t.copyright}
+
+            <div style={{ textAlign: 'center', color: 'rgba(255,255,255,0.7)', paddingBottom: '18px', borderTop: '1px solid rgba(255,255,255,0.15)', paddingTop: '12px' }}>
+              © <span id="footerYear">
+                {language === 'mr'
+                  ? toMarathiDigits(new Date().getFullYear().toString())
+                  : new Date().getFullYear()}
+              </span> {t.title}. {t.copyright}
             </div>
           </div>
         </div>

@@ -71,30 +71,30 @@ export default function UserDashboard() {
   const [feedbackLoading, setFeedbackLoading] = useState(false);
 
   // ---- Disable right-click, copy, devtools shortcuts (content protection) ----
-  useEffect(() => {
-    const disableRightClick = (e: MouseEvent) => e.preventDefault();
-    const disableCopy = (e: ClipboardEvent) => e.preventDefault();
-    const disableKeys = (e: KeyboardEvent) => {
-      // Disable Ctrl+C, Ctrl+U (view source), Ctrl+S (save), F12 (devtools), Ctrl+Shift+I/J
-      if (
-        (e.ctrlKey && (e.key === 'c' || e.key === 'u' || e.key === 's')) ||
-        e.key === 'F12' ||
-        (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J'))
-      ) {
-        e.preventDefault();
-      }
-    };
+  // useEffect(() => {
+  //   const disableRightClick = (e: MouseEvent) => e.preventDefault();
+  //   const disableCopy = (e: ClipboardEvent) => e.preventDefault();
+  //   const disableKeys = (e: KeyboardEvent) => {
+  //     // Disable Ctrl+C, Ctrl+U (view source), Ctrl+S (save), F12 (devtools), Ctrl+Shift+I/J
+  //     if (
+  //       (e.ctrlKey && (e.key === 'c' || e.key === 'u' || e.key === 's')) ||
+  //       e.key === 'F12' ||
+  //       (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J'))
+  //     ) {
+  //       e.preventDefault();
+  //     }
+  //   };
 
-    document.addEventListener('contextmenu', disableRightClick);
-    document.addEventListener('copy', disableCopy);
-    document.addEventListener('keydown', disableKeys);
+  //   document.addEventListener('contextmenu', disableRightClick);
+  //   document.addEventListener('copy', disableCopy);
+  //   document.addEventListener('keydown', disableKeys);
 
-    return () => {
-      document.removeEventListener('contextmenu', disableRightClick);
-      document.removeEventListener('copy', disableCopy);
-      document.removeEventListener('keydown', disableKeys);
-    };
-  }, []);
+  //   return () => {
+  //     document.removeEventListener('contextmenu', disableRightClick);
+  //     document.removeEventListener('copy', disableCopy);
+  //     document.removeEventListener('keydown', disableKeys);
+  //   };
+  // }, []);
 
   // ---- Load all data ----
   useEffect(() => {
@@ -512,24 +512,7 @@ async function translateSearchResults(items: NewsItem[]) {
           color: #333;
           font-size: 14px;
           overflow-x: hidden;
-          -webkit-user-select: none;
-          -moz-user-select: none;
-          -ms-user-select: none;
-          user-select: none;
-        }
-
-        /* Allow text selection inside input/textarea fields only */
-        input, textarea {
-          -webkit-user-select: text;
-          -moz-user-select: text;
-          -ms-user-select: text;
-          user-select: text;
-        }
-
-        img {
-          -webkit-user-drag: none;
-          user-drag: none;
-          pointer-events: none;
+        
         }
 
         /* ===== CONTAINER ===== */
@@ -892,6 +875,37 @@ async function translateSearchResults(items: NewsItem[]) {
           margin-top: 24px;
           font-size: 13px;
         }
+         .footer-links {
+  padding: 16px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 15px;
+}
+.footer-links a { color: #fff; text-decoration: none; }
+.footer-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.footer-email {
+  font-size: 15px;
+  color: rgba(255,255,255,0.85);
+}
+@media (max-width: 640px) {
+  .footer-links {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 25px;
+  }
+  .footer-email {
+    font-size: 14px;
+    word-break: break-all;
+  }
+}
 
         /* ===== RESPONSIVE: TABLET & DESKTOP ===== */
         @media (min-width: 640px) {
@@ -1005,6 +1019,10 @@ async function translateSearchResults(items: NewsItem[]) {
           .news-content-area { min-height: 240px; }
           .news-title { font-size: 22px; }
         }
+
+
+
+        
       `}</style>
 
      {/* ===== HEADER ===== */}
@@ -1302,52 +1320,64 @@ async function translateSearchResults(items: NewsItem[]) {
         </div>
       </div>
 
-      {/* ===== FOOTER ===== */}
+            {/* ===== FOOTER ===== */}
       <div className="footer">
         <div className="container">
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '20px', padding: '16px 0' }}>
-            <div>
-              <h3 style={{ color: '#fff', marginBottom: '6px', fontSize: '14px' }}>{translations[language].about}</h3>
-              <p style={{ color: 'rgba(255,255,255,0.8)', fontSize: '13px', lineHeight: '1.6' }}>
-  {translations[language].aboutDesc}
-</p>
-              <span
-                onClick={() => setAboutModal(true)}
-                style={{ color: '#90caf9', fontSize: '13px', cursor: 'pointer', textDecoration: 'underline', marginTop: '6px', display: 'inline-block' }}
-              >
-                 {translations[language].aboutReadMore}
-              </span>
-            </div>
-            <div>
-              <h3 style={{ color: '#fff', marginBottom: '6px', fontSize: '14px' }}>{translations[language].contact}</h3>
-              <p>
-                {translations[language].email}: mahasahyadri.press@gmail.com <br />
-              </p>
-            </div>
-            <div>
-              <h3 style={{ color: '#fff', marginBottom: '6px', fontSize: '14px' }}>{translations[language].feedback}</h3>
-              <p>
-                <a 
-                  href="#" 
-                  onClick={e => { e.preventDefault(); setFeedbackModal(true); }}
-                  style={{ 
-                    color: '#fff', textDecoration: 'none', cursor: 'pointer',
-                    display: 'inline-flex', alignItems: 'center', gap: '8px',
-                    background: 'rgba(255,255,255,0.15)', padding: '8px 16px',
-                    borderRadius: '20px', fontSize: '13px', fontWeight: 600,
-                    border: '1px solid rgba(255,255,255,0.3)', transition: 'all 0.3s',
-                  }}
-                  onMouseEnter={e => (e.currentTarget.style.background = 'rgba(255,255,255,0.25)')}
-                  onMouseLeave={e => (e.currentTarget.style.background = 'rgba(255,255,255,0.15)')}
-                >
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-                  </svg>
-                  {language === 'mr' ? 'तुमची प्रतिक्रिया द्या' : 'Give your feedback'}
-                </a>
-              </p>
-            </div>
-          </div>
+        
+{/* Links row */}
+<div className="footer-links">
+  <a href="/about">
+    {language === 'mr' ? 'आमच्याविषयी' : 'About Us'}
+  </a>
+
+  {/* Contact + Email */}
+  <div className="footer-col">
+    <a href="mailto:mahasahyadri.press@gmail.com">
+      {translations[language].contact}
+    </a>
+    <span className="footer-email">
+      {language === 'mr' ? 'ईमेल' : 'Email'}: mahasahyadri.press@gmail.com
+    </span>
+  </div>
+
+  {/* Feedback + Give your feedback button */}
+  <div className="footer-col">
+    <a
+      href="#"
+      onClick={e => { e.preventDefault(); setFeedbackModal(true); }}
+      style={{ cursor: 'pointer' }}
+    >
+      {language === 'mr' ? 'फीडबॅक' : 'Feedback'}
+    </a>
+
+    <a
+      href="#"
+      onClick={e => { e.preventDefault(); setFeedbackModal(true); }}
+      style={{
+        cursor: 'pointer',
+        display: 'inline-flex', alignItems: 'center', gap: '8px',
+        background: 'rgba(255,255,255,0.15)', padding: '9px 18px',
+        borderRadius: '20px', fontSize: '15px', fontWeight: 600,
+        border: '1px solid rgba(255,255,255,0.3)', transition: 'all 0.3s',
+      }}
+      onMouseEnter={e => (e.currentTarget.style.background = 'rgba(255,255,255,0.25)')}
+      onMouseLeave={e => (e.currentTarget.style.background = 'rgba(255,255,255,0.15)')}
+    >
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+      </svg>
+      {language === 'mr' ? 'तुमची प्रतिक्रिया द्या' : 'Give your feedback'}
+    </a>
+  </div>
+
+  <a href="/contact">
+    {language === 'mr' ? 'संपर्क करा' : 'Contact Us'}
+  </a>
+
+  <a href="/privacy-policy">
+    {language === 'mr' ? 'गोपनीयता धोरण' : 'Privacy Policy'}
+  </a>
+</div>
           <div style={{ textAlign: 'center', color: 'rgba(255,255,255,0.7)', paddingBottom: '18px', borderTop: '1px solid rgba(255,255,255,0.15)', paddingTop: '12px' }}>
             © <span id="footerYear"></span> {translations[language].title}. {translations[language].copyright}
           </div>
