@@ -1,12 +1,14 @@
+import type { Metadata } from 'next';
 import { query } from '@/lib/db';
 import { parseGallery } from '@/lib/utils';
 import DashboardClient from './DashboardClient';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata = {
-  title: 'महासह्याद्री - सह्याद्री निसर्ग बातम्या',
-  description: 'सह्याद्री निसर्ग बातम्या — पर्वत, प्रवास, संस्कृती आणि निसर्गाच्या बातम्या.',
+export const metadata: Metadata = {
+  title: 'महासह्याद्री | सह्याद्री निसर्ग बातम्या',
+  description: 'महासह्याद्री: गड-किल्ले, घाटवाटा, मंदिरे, वनसंपदा, पशुपक्षी आणि सह्याद्रीतील ताज्या बातम्या.',
+  alternates: { canonical: 'https://mahasahyadri.com/' },
 };
 
 function stripHtml(s: string) {
