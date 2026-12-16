@@ -146,10 +146,9 @@ useEffect(() => {
           )}
 
           <div
-            className="news-content"
+            style={{ whiteSpace: 'pre-wrap' }}
             dangerouslySetInnerHTML={{ __html: news.Content }}
           />
-
           {news.Gallery && news.Gallery.length > 0 && (
             <div className="gallery">
               {news.Gallery.map((src, idx) => (
