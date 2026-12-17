@@ -33,6 +33,8 @@ export default function AdminNewsDetailPage() {
   const [loading, setLoading] = useState(true);
   const [activeImg, setActiveImg] = useState(0);
   const [aboutModal, setAboutModal] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
   const footerYear = new Date().getFullYear();
 
   useEffect(() => {
@@ -100,6 +102,36 @@ useEffect(() => {
     console.error('Translation error:', err);
   } finally {
     setIsTranslating(false);
+  }
+}
+
+async function handleShare() {
+  const url = window.location.origin + '/user/news/' + id;
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: news?.Title || '', text: news?.Title || '', url });
+    } catch {
+      // share cancel kela
+    }
+  } else {
+    setShareOpen(o => !o);
+  }
+}
+
+function shareTo(type: 'whatsapp' | 'facebook' | 'x' | 'copy') {
+  const url = window.location.origin + '/user/news/' + id;
+  const text = news?.Title || '';
+  if (type === 'whatsapp') {
+    window.open(`https://wa.me/?text=${encodeURIComponent(text + ' ' + url)}`, '_blank');
+  } else if (type === 'facebook') {
+    window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`, '_blank');
+  } else if (type === 'x') {
+    window.open(`https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`, '_blank');
+  } else {
+    navigator.clipboard.writeText(url).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    });
   }
 }
   function setMainImg(src: string, idx: number) {
@@ -244,7 +276,7 @@ useEffect(() => {
  <div
   style={{
     fontSize: '18px',
-    lineHeight: '1.8',
+    lineHeight: '1.8',  
     whiteSpace: 'pre-wrap'
   }}
   dangerouslySetInnerHTML={{
@@ -285,11 +317,44 @@ useEffect(() => {
 
             )}
 
-          </div>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '10px', marginTop: '16px' }}>
+              <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '10px' }}>
+                <button
+                  onClick={() => router.push('/admin/dashboard')}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: '#1e88d4', border: '1px solid #1e88d4', color: '#fff', padding: '8px 16px', borderRadius: '20px', fontSize: '14px', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}
+                >
+                  ← {language === 'mr' ? 'मागे जा' : 'Back'}
+                </button>
 
+                <button
+                  onClick={handleShare}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: '#fff', border: '1px solid #d0e6f7', color: '#1e88d4', padding: '8px 16px', borderRadius: '20px', fontSize: '14px', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="18" cy="5" r="3" />
+                    <circle cx="6" cy="12" r="3" />
+                    <circle cx="18" cy="19" r="3" />
+                    <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+                    <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+                  </svg>
+                  {language === 'mr' ? 'शेअर करा' : 'Share'}
+                </button>
+              </div>
+
+              {shareOpen && (
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                  <button onClick={() => shareTo('whatsapp')} style={{ border: 'none', cursor: 'pointer', padding: '8px 14px', borderRadius: '20px', fontSize: '13px', fontWeight: 600, color: '#fff', background: '#25D366', fontFamily: 'inherit' }}>WhatsApp</button>
+                  <button onClick={() => shareTo('facebook')} style={{ border: 'none', cursor: 'pointer', padding: '8px 14px', borderRadius: '20px', fontSize: '13px', fontWeight: 600, color: '#fff', background: '#1877F2', fontFamily: 'inherit' }}>Facebook</button>
+                  <button onClick={() => shareTo('x')} style={{ border: 'none', cursor: 'pointer', padding: '8px 14px', borderRadius: '20px', fontSize: '13px', fontWeight: 600, color: '#fff', background: '#111', fontFamily: 'inherit' }}>X</button>
+                  <button onClick={() => shareTo('copy')} style={{ border: 'none', cursor: 'pointer', padding: '8px 14px', borderRadius: '20px', fontSize: '13px', fontWeight: 600, color: '#fff', background: '#607d8b', fontFamily: 'inherit' }}>
+                    {copied ? (language === 'mr' ? '✓ कॉपी झाले' : '✓ Copied') : (language === 'mr' ? 'लिंक कॉपी करा' : 'Copy link')}
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       </div>
-
 
    <footer
   style={{

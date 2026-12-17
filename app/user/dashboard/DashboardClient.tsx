@@ -647,7 +647,7 @@ async function translateSearchResults(items: NewsItem[]) {
           overflow: hidden;
           box-shadow: 0 10px 40px rgba(0,0,0,0.2);
           background: #000;
-          aspect-ratio: 16/9;
+          aspect-ratio: 2 / 1;
         }
         .slide {
           position: absolute;
@@ -659,7 +659,7 @@ async function translateSearchResults(items: NewsItem[]) {
           pointer-events: none;
         }
         .slide.active { opacity: 1; pointer-events: auto; }
-        .slide img { width: 100%; height: 100%; object-fit: cover; }
+       .slide img { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; }
         .slide-overlay {
           position: absolute;
           bottom: 0; left: 0; right: 0;
@@ -805,7 +805,10 @@ async function translateSearchResults(items: NewsItem[]) {
           background: #f0f0f0;
           position: relative;
         }
-        .news-main-image { width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s; }
+       .news-main-image { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; transition: transform 0.3s; }
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  filter: blur(18px) brightness(0.8); transform: scale(1.15);
+}
         .news-card:hover .news-main-image { transform: scale(1.04); }
 
         .news-content-area {
@@ -932,9 +935,10 @@ async function translateSearchResults(items: NewsItem[]) {
         }
 
         @media (min-width: 768px) {
+         .slide img { width: 100%; height: 100%; object-fit: fill; }
           .site-title { font-size: 22px; }
           .site-logo { height: 70px; }
-          .hero-slider { margin: 20px 0 24px; aspect-ratio: 16/8; }
+          .hero-slider { margin: 20px 0 24px; }
           .categories { flex-wrap: wrap; overflow-x: visible; }
           .main-layout { grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); gap: 24px; }
           .news-card {
@@ -1146,6 +1150,17 @@ async function translateSearchResults(items: NewsItem[]) {
               onClick={() => router.push(`/user/news/${item.Id}`)}
               style={{ cursor: 'pointer' }}
             >
+ <img
+  src={item.HeroImage || '/images/Mahasahyadri.png'}
+  alt={item.Title}
+  onLoad={e => {
+    const img = e.currentTarget;
+    if (img.naturalWidth / img.naturalHeight < 0.6) img.style.objectFit = 'contain';
+  }}
+  onError={e => { (e.target as HTMLImageElement).src = '/images/Mahasahyadri.png'; }}
+  onContextMenu={(e) => e.preventDefault()}
+  draggable={false}
+/>
               <img
                 src={item.HeroImage || '/images/Mahasahyadri.png'}
                 alt={item.Title}

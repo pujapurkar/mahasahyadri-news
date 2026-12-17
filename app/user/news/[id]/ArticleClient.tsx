@@ -41,6 +41,9 @@ export default function ArticleClient({
   const [feedbackModal, setFeedbackModal] = useState(false);
   const [feedbackForm, setFeedbackForm] = useState({ name: '', email: '', message: '' });
   const [feedbackLoading, setFeedbackLoading] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+
 
   useEffect(() => {
     if (language === 'en') {
@@ -80,6 +83,36 @@ export default function ArticleClient({
     setMainImage(src);
     setActiveImg(idx);
   }
+
+  async function handleShare() {
+  const url = window.location.href;
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: news.Title, text: news.Title, url });
+    } catch {
+      // user ne share cancel kela, kahi karaych nahi
+    }
+  } else {
+    setShareOpen(o => !o);
+  }
+}
+
+function shareTo(type: 'whatsapp' | 'facebook' | 'x' | 'copy') {
+  const url = window.location.href;
+  const text = news.Title;
+  if (type === 'whatsapp') {
+    window.open(`https://wa.me/?text=${encodeURIComponent(text + ' ' + url)}`, '_blank');
+  } else if (type === 'facebook') {
+    window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`, '_blank');
+  } else if (type === 'x') {
+    window.open(`https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`, '_blank');
+  } else {
+    navigator.clipboard.writeText(url).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    });
+  }
+}
 
   async function submitFeedback() {
     if (!feedbackForm.name.trim() || !feedbackForm.email.trim() || !feedbackForm.message.trim()) {
@@ -129,7 +162,22 @@ export default function ArticleClient({
         .news-card { background: white; border-radius: 16px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); margin-bottom: 24px; }
         .news-title { font-size: 28px; font-weight: 700; margin-bottom: 12px; line-height: 1.3; color: #111; }
         .news-meta { color: #666; margin-bottom: 20px; font-size: 14px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-        .main-img { width: 100%; max-height: 500px; object-fit: cover; border-radius: 12px; margin-bottom: 20px; display: block; }
+       
+        .main-img { display: block; width: 100%; height: 500px; object-fit: cover; object-position: center; margin: 0 auto 20px; border-radius: 12px; }
+
+.share-wrap { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin: 16px 0 0; }
+.share-row { display: flex; flex-direction: row; align-items: center; flex-wrap: nowrap; gap: 10px; }
+
+.share-btn { display: inline-flex; align-items: center; gap: 8px; background: #fff; border: 1px solid #d0e6f7; color: #1e88d4; padding: 8px 16px; border-radius: 20px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.2s; }
+.share-btn:hover { background: #eaf5fe; }
+.back-btn { display: inline-flex; align-items: center; gap: 8px; background: #1e88d4; border: 1px solid #1e88d4; color: #fff; padding: 8px 16px; border-radius: 20px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.2s; }
+.back-btn:hover { background: #1976b8; }
+.share-menu { display: flex; flex-wrap: wrap; gap: 8px; }
+.share-opt { border: none; cursor: pointer; padding: 8px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; color: #fff; font-family: inherit; }
+.share-opt.wa { background: #25D366; }
+.share-opt.fb { background: #1877F2; }
+.share-opt.x { background: #111; }
+.share-opt.cp { background: #607d8b; }
         .news-content { font-size: 18px; line-height: 1.8; color: #333; white-space: pre-wrap; }
         .gallery { margin-top: 24px; display: flex; gap: 12px; overflow-x: auto; padding-bottom: 10px; }
         .gallery img { height: 150px; width: 220px; border-radius: 8px; object-fit: cover; box-shadow: 0 2px 8px rgba(0,0,0,0.15); flex: 0 0 auto; cursor: pointer; transition: all 0.3s; }
@@ -148,7 +196,7 @@ export default function ArticleClient({
         @media (max-width: 768px) {
           .news-title { font-size: 22px; }
           .news-card { padding: 16px; }
-          .main-img { max-height: 300px; }
+          .main-img { max-height: 420px; }
           .gallery img { width: 150px; height: 100px; }
           .news-content { font-size: 16px; }
         }
@@ -202,6 +250,7 @@ export default function ArticleClient({
               onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }}
             />
           )}
+        
 
           <div
             className="news-content"
@@ -210,7 +259,7 @@ export default function ArticleClient({
             }}
           />
 
-          {news.Gallery && news.Gallery.length > 1 && (
+          {news.Gallery && news.Gallery.length > 0 && (
             <div className="gallery">
               {news.Gallery.map((src, idx) => (
                 <img
@@ -224,6 +273,37 @@ export default function ArticleClient({
               ))}
             </div>
           )}
+            
+
+      <div className="share-wrap">
+      <div className="share-row">
+        <button className="back-btn" onClick={() => router.back()}>
+          &larr; {language === 'mr' ? 'मागे जा' : 'Back'}
+        </button>
+
+            <button className="share-btn" onClick={handleShare}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="18" cy="5" r="3" />
+                <circle cx="6" cy="12" r="3" />
+                <circle cx="18" cy="19" r="3" />
+                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+              </svg>
+              {language === 'mr' ? 'शेअर करा' : 'Share'}
+            </button>
+          </div>
+
+            {shareOpen && (
+              <div className="share-menu">
+                <button className="share-opt wa" onClick={() => shareTo('whatsapp')}>WhatsApp</button>
+                <button className="share-opt fb" onClick={() => shareTo('facebook')}>Facebook</button>
+                <button className="share-opt x" onClick={() => shareTo('x')}>X</button>
+                <button className="share-opt cp" onClick={() => shareTo('copy')}>
+                  {copied ? (language === 'mr' ? '✓ कॉपी झाले' : '✓ Copied') : (language === 'mr' ? 'लिंक कॉपी करा' : 'Copy link')}
+                </button>
+              </div>
+            )}
+          </div>
         </article>
       </div>
 
