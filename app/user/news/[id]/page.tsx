@@ -531,7 +531,7 @@
   //   );
   // }
 
-  import { cache } from 'react';
+import { cache } from 'react';
 import { redirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import { query } from '@/lib/db';

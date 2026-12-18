@@ -32,10 +32,16 @@ export default function AdminNewsDetailPage() {
   const [mainImage, setMainImage] = useState('');
   const [loading, setLoading] = useState(true);
   const [activeImg, setActiveImg] = useState(0);
-  const [aboutModal, setAboutModal] = useState(false);
+  // const [aboutModal, setAboutModal] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [copied, setCopied] = useState(false);
-  const footerYear = new Date().getFullYear();
+  // const footerYear = new Date().getFullYear();
+
+const t = translations[language] || translations.en;
+
+const [feedbackModal, setFeedbackModal] = useState(false);
+const [feedbackForm, setFeedbackForm] = useState({ name: '', email: '', message: '' });
+const [feedbackLoading, setFeedbackLoading] = useState(false);
 
   useEffect(() => {
 
@@ -139,6 +145,38 @@ function shareTo(type: 'whatsapp' | 'facebook' | 'x' | 'copy') {
     setActiveImg(idx);
   }
 
+  async function submitFeedback() {
+    if (!feedbackForm.name.trim() || !feedbackForm.email.trim() || !feedbackForm.message.trim()) {
+      alert(language === 'mr' ? 'कृपया सर्व माहिती भरा.' : 'Please fill all fields.');
+      return;
+    }
+    setFeedbackLoading(true);
+    try {
+      const res = await fetch('/api/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(feedbackForm),
+      });
+      const d = await res.json();
+      if (d.status === 'OK') {
+        alert(language === 'mr' ? '✅ फीडबॅक यशस्वीरित्या पाठवला!' : '✅ Feedback submitted successfully!');
+        setFeedbackModal(false);
+        setFeedbackForm({ name: '', email: '', message: '' });
+      } else {
+        alert(language === 'mr' ? '❌ त्रुटी: ' + d.message : '❌ Error: ' + d.message);
+      }
+    } catch {
+      alert(language === 'mr' ? 'काहीतरी चुकले!' : 'Something went wrong!');
+    } finally {
+      setFeedbackLoading(false);
+    }
+  }
+
+  const footerYear =
+    language === 'mr'
+      ? new Date().getFullYear().toString().split('').map(d => ['०','१','२','३','४','५','६','७','८','९'][parseInt(d)]).join('')
+      : new Date().getFullYear().toString();
+  
   if (loading) {
     return (
       <div style={{
@@ -159,12 +197,24 @@ function shareTo(type: 'whatsapp' | 'facebook' | 'x' | 'copy') {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
 
-    <style>{`
+        <style>{`
       @import url('https://fonts.googleapis.com/css2?family=Mukta:wght@400;700&family=Poppins:wght@300;400;500;600;700&display=swap');
       body { font-family: 'Mukta', 'Poppins', sans-serif; }
       * { box-sizing: border-box; }
+      .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+      .footer { background: linear-gradient(135deg, #1d74bb 0%, #1665a8 100%); color: white; padding: 24px 0 18px; margin-top: 24px; font-size: 13px; }
+      .footer-links { padding: 16px 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 25px; flex-wrap: wrap; font-size: 15px; }
+      .footer-links a { color: #fff; text-decoration: none; }
+      .footer-col { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+      .footer-email { font-size: 15px; color: rgba(255,255,255,0.85); }
+      @media (max-width: 640px) {
+        .footer-links { flex-direction: column; align-items: flex-start; text-align: left; gap: 18px; }
+        .footer-col { align-items: flex-start; gap: 8px; }
+        .footer-email { font-size: 14px; word-break: break-all; }
+      }
     `}</style>
     
+
       {/* HEADER */}
       <div style={{
         background: 'linear-gradient(135deg,#27A4F3,#1e88d4)',
@@ -356,152 +406,121 @@ function shareTo(type: 'whatsapp' | 'facebook' | 'x' | 'copy') {
         </div>
       </div>
 
-   <footer
-  style={{
-    background: '#1976d2',
-    color: '#fff',
-    padding: '30px 0 16px',
-    marginTop: '10px',
-  }}
->
-  <div
-    style={{
-      maxWidth: '1100px',
-      margin: '0 auto',
-      padding: '0 60px',
-      display: 'grid',
-      gridTemplateColumns: '2fr 2fr 1.2fr',  // ← About wide, Feedback narrow
-      gap: '60px',                             // ← columns दूर
-      marginBottom: '24px',
-    }}
-  >
-    {/* About */}
-    <div>
-      <h3 style={{ fontSize: '14px', fontWeight: 600, marginBottom: '8px' }}>
-        {translations[language].about}
-      </h3>
-     <p style={{ fontSize: '13px', lineHeight: '1.65', opacity: 0.9 }}>
-  {translations[language].aboutDesc}
-</p>
-      <span
-        onClick={() => setAboutModal(true)}
-        style={{ color: '#90caf9', fontSize: '13px', cursor: 'pointer', textDecoration: 'underline', marginTop: '6px', display: 'inline-block' }}
-     >
-   {translations[language].aboutReadMore}
-</span>
-    </div>
+      {/* Footer */}
+      <div className="footer">
+        <div className="container">
+          <div className="footer-links">
+            <a href="/about">{language === 'mr' ? 'आमच्याविषयी' : 'About Us'}</a>
 
-    {/* About Modal */}
-    {aboutModal && (
-      <div
-        style={{ display: 'flex', position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.7)', zIndex: 9999, justifyContent: 'center', alignItems: 'center', padding: '12px' }}
-        onClick={() => setAboutModal(false)}
-      >
-        <div
-          style={{ background: '#fff', borderRadius: '16px', width: '100%', maxWidth: '650px', maxHeight: '85vh', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}
-          onClick={e => e.stopPropagation()}
-        >
-          <div style={{ background: 'linear-gradient(135deg, #27A4F3 0%, #1e88d4 100%)', color: '#fff', padding: '14px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <h3 style={{ fontSize: '16px', fontWeight: 700 }}>{translations[language].aboutModalTitle}</h3>
-            <button onClick={() => setAboutModal(false)} style={{ background: 'transparent', border: 'none', color: '#fff', fontSize: '24px', cursor: 'pointer' }}>×</button>
+            <div className="footer-col">
+              <a href="mailto:mahasahyadri.press@gmail.com">{t.contact}</a>
+              <span className="footer-email">
+                {language === 'mr' ? 'ईमेल' : 'Email'}: mahasahyadri.press@gmail.com
+              </span>
+            </div>
+
+            <div className="footer-col">
+              <a href="#" onClick={e => { e.preventDefault(); setFeedbackModal(true); }} style={{ cursor: 'pointer' }}>
+                {language === 'mr' ? 'फीडबॅक' : 'Feedback'}
+              </a>
+              <a
+                href="#"
+                onClick={e => { e.preventDefault(); setFeedbackModal(true); }}
+                style={{
+                  cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '8px',
+                  background: 'rgba(255,255,255,0.15)', padding: '9px 18px',
+                  borderRadius: '20px', fontSize: '15px', fontWeight: 600,
+                  border: '1px solid rgba(255,255,255,0.3)', transition: 'all 0.3s',
+                }}
+                onMouseEnter={e => (e.currentTarget.style.background = 'rgba(255,255,255,0.25)')}
+                onMouseLeave={e => (e.currentTarget.style.background = 'rgba(255,255,255,0.15)')}
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                </svg>
+                {language === 'mr' ? 'तुमची प्रतिक्रिया द्या' : 'Give your feedback'}
+              </a>
+            </div>
+
+            <a href="/contact">{language === 'mr' ? 'संपर्क करा' : 'Contact Us'}</a>
+            <a href="/privacy-policy">{language === 'mr' ? 'गोपनीयता धोरण' : 'Privacy Policy'}</a>
           </div>
-          <div style={{ padding: '20px', overflowY: 'auto', lineHeight: '1.8', fontSize: '14px', color: '#333' }}>
-  <p>{translations[language].aboutP1}</p>
-  <br />
-  <p>{translations[language].aboutP2}</p>
-  <br />
-  <p>{translations[language].aboutP3}</p>
-  <br />
-  <p>{translations[language].aboutP4}</p>
-  <br />
-  <p>{translations[language].aboutP5}</p>
-</div>
+
+          <div style={{ textAlign: 'center', color: 'rgba(255,255,255,0.7)', paddingBottom: '18px', borderTop: '1px solid rgba(255,255,255,0.15)', paddingTop: '12px' }}>
+            © {footerYear} {t.title}. {t.copyright}
+          </div>
         </div>
       </div>
-    )}
 
-    {/* Contact */}
-    <div>
-      <h3 style={{ fontSize: '14px', fontWeight: 600, marginBottom: '8px' }}>
-        {translations[language].contact}
-      </h3>
-      <p style={{ fontSize: '13px', lineHeight: '1.8', opacity: 0.9 }}>
-        {translations[language].email}: mahasahyadri.press@gmail.com
-      </p>
-      <p style={{ fontSize: '13px', lineHeight: '1.8', opacity: 0.9 }}>
-        {translations[language].phone}: +91 9881131059
-      </p>
-    </div>
+      {/* Feedback Modal */}
+      {feedbackModal && (
+        <div
+          style={{ display: 'flex', position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)', zIndex: 9999, justifyContent: 'center', alignItems: 'center', padding: '12px' }}
+          onClick={() => setFeedbackModal(false)}
+        >
+          <div
+            style={{ background: '#fff', borderRadius: '16px', width: '100%', maxWidth: '480px', overflow: 'hidden', boxShadow: '0 20px 60px rgba(0,0,0,0.3)' }}
+            onClick={e => e.stopPropagation()}
+          >
+            <div style={{ background: 'linear-gradient(135deg, #27A4F3 0%, #1e88d4 100%)', color: '#fff', padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div>
+                <div style={{ fontSize: '17px', fontWeight: 700 }}>📝 {language === 'mr' ? 'फीडबॅक' : 'Feedback'}</div>
+                <div style={{ fontSize: '12px', opacity: 0.85, marginTop: '2px' }}>
+                  {language === 'mr' ? 'तुमचा अभिप्राय आम्हाला द्या' : 'Share your feedback with us'}
+                </div>
+              </div>
+              <button
+                onClick={() => setFeedbackModal(false)}
+                style={{ border: 'none', background: 'rgba(255,255,255,0.2)', color: '#fff', width: '32px', height: '32px', borderRadius: '50%', fontSize: '18px', cursor: 'pointer' }}
+              >✕</button>
+            </div>
 
-<div>
-  <h3
-    style={{
-      fontSize: '14px',
-      fontWeight: 600,
-      marginBottom: '8px',
-      color: '#fff',
-    }}
-  >
-    Follow Us
-  </h3>
-
-  <div
-    style={{
-      display: 'flex',
-      alignItems: 'center',
-      gap: '6px',
-      fontSize: '13px',
-      whiteSpace: 'nowrap',
-    }}
-  >
-    <a
-      href="#"
-      style={{
-        color: '#fff',
-        textDecoration: 'none',
-        opacity: 0.9,
-      }}
-    >
-      Facebook •
-    </a>
-
-    <a
-      href="#"
-      style={{
-        color: '#fff',
-        textDecoration: 'none',
-        opacity: 0.9,
-      }}
-    >
-      Instagram •
-    </a>
-
-    <a
-      href="#"
-      style={{
-        color: '#fff',
-        textDecoration: 'none',
-        opacity: 0.9,
-      }}
-    >
-      Twitter
-    </a>
-  </div>
-</div>
-  </div>
-
-  {/* Copyright */}
-  <div
-    style={{
-      textAlign: 'center',
-      fontSize: '13px',
-      opacity: 0.88,
-      paddingTop: '12px',
-    }}
-  >
-    © 2026 {translations[language].title}. {translations[language].copyright}
-  </div>
-</footer>
+            <div style={{ padding: '18px 20px' }}>
+              <div style={{ marginBottom: '12px' }}>
+                <label style={{ display: 'block', fontWeight: 600, fontSize: '13px', marginBottom: '5px', color: '#333' }}>
+                  {language === 'mr' ? 'नाव' : 'Name'}
+                </label>
+                <input
+                  type="text" value={feedbackForm.name}
+                  onChange={e => setFeedbackForm({ ...feedbackForm, name: e.target.value })}
+                  placeholder={language === 'mr' ? 'तुमचे नाव' : 'Your name'}
+                  style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #e0e0e0', fontSize: '14px', fontFamily: 'inherit', outline: 'none' }}
+                />
+              </div>
+              <div style={{ marginBottom: '12px' }}>
+                <label style={{ display: 'block', fontWeight: 600, fontSize: '13px', marginBottom: '5px', color: '#333' }}>
+                  {language === 'mr' ? 'ईमेल' : 'Email'}
+                </label>
+                <input
+                  type="email" value={feedbackForm.email}
+                  onChange={e => setFeedbackForm({ ...feedbackForm, email: e.target.value })}
+                  placeholder="your@email.com"
+                  style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #e0e0e0', fontSize: '14px', fontFamily: 'inherit', outline: 'none' }}
+                />
+              </div>
+              <div style={{ marginBottom: '18px' }}>
+                <label style={{ display: 'block', fontWeight: 600, fontSize: '13px', marginBottom: '5px', color: '#333' }}>
+                  {language === 'mr' ? 'संदेश' : 'Message'}
+                </label>
+                <textarea
+                  value={feedbackForm.message}
+                  onChange={e => setFeedbackForm({ ...feedbackForm, message: e.target.value })}
+                  placeholder={language === 'mr' ? 'तुमचा अभिप्राय येथे लिहा...' : 'Write your feedback here...'}
+                  rows={4}
+                  style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #e0e0e0', fontSize: '14px', fontFamily: 'inherit', outline: 'none', resize: 'vertical' }}
+                />
+              </div>
+              <button
+                onClick={submitFeedback}
+                disabled={feedbackLoading}
+                style={{ width: '100%', padding: '12px', background: feedbackLoading ? '#90caf9' : 'linear-gradient(135deg, #27A4F3 0%, #1e88d4 100%)', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '15px', fontWeight: 600, cursor: feedbackLoading ? 'not-allowed' : 'pointer' }}
+              >
+                {feedbackLoading ? (language === 'mr' ? 'पाठवत आहे...' : 'Sending...') : (language === 'mr' ? '✔ पाठवा' : '✔ Submit')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
     </div>
   );
