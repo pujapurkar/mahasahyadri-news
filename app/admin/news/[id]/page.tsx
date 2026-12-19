@@ -6,7 +6,7 @@ import { getMarathiDate, formatDate } from '@/lib/utils';
 import { useLanguage } from '@/lib/LanguageContext';
 import { getCurrentDate } from '@/lib/utils';
 import { translations } from '@/lib/translations';
-
+import CommentsSection from '@/app/components/CommentsSection';
 interface NewsDetail {
   Id: number;
   Title: string;
@@ -376,6 +376,7 @@ function shareTo(type: 'whatsapp' | 'facebook' | 'x' | 'copy') {
                   ← {language === 'mr' ? 'मागे जा' : 'Back'}
                 </button>
 
+              <CommentsSection newsId={news.Id} mode="admin" language={language as 'mr' | 'en'} title={news.Title} />
                 <button
                   onClick={handleShare}
                   style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: '#fff', border: '1px solid #d0e6f7', color: '#1e88d4', padding: '8px 16px', borderRadius: '20px', fontSize: '14px', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}

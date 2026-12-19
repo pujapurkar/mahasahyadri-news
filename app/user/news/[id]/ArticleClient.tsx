@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { formatDate, getCurrentDate } from '@/lib/utils';
 import { useLanguage } from '@/lib/LanguageContext';
 import { translations } from '@/lib/translations';
+import CommentsSection from '@/app/components/CommentsSection';
 
 interface NewsDetail {
   Id: number;
@@ -273,13 +274,14 @@ function shareTo(type: 'whatsapp' | 'facebook' | 'x' | 'copy') {
               ))}
             </div>
           )}
-            
 
       <div className="share-wrap">
       <div className="share-row">
         <button className="back-btn" onClick={() => router.back()}>
           &larr; {language === 'mr' ? 'मागे जा' : 'Back'}
         </button>
+        
+          <CommentsSection newsId={news.Id} mode="user" language={language as 'mr' | 'en'} title={news.Title} />
 
             <button className="share-btn" onClick={handleShare}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
