@@ -536,6 +536,7 @@ import { redirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import { query } from '@/lib/db';
 import { parseGallery } from '@/lib/utils';
+import { imageUrl } from '@/lib/images';
 import ArticleClient from './ArticleClient';
 
 export const dynamic = 'force-dynamic';
@@ -581,7 +582,7 @@ export async function generateMetadata(
       title: news.Title,
       description,
       type: 'article',
-      images: news.Gallery[0] ? [news.Gallery[0]] : [],
+      images: news.Gallery[0] ? [imageUrl(news.Gallery[0], 1200)] : [],
     },
   };
 }

@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { getMarathiDate, formatDate } from '@/lib/utils';
+import NewsImage from '@/app/components/NewsImage';
 
 interface NewsDetail {
   Id: number;
@@ -90,18 +91,18 @@ useEffect(() => {
         .news-card { background: white; border-radius: 16px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); margin-bottom: 24px; }
         .news-title { font-size: 28px; font-weight: 700; margin-bottom: 12px; line-height: 1.3; color: #111; }
         .news-meta { color: #666; margin-bottom: 20px; font-size: 14px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-        .main-img { width: 100%; max-height: 500px; object-fit: cover; border-radius: 12px; margin-bottom: 20px; display: block; }
+        .main-img { max-height: 80vh; border-radius: 12px; margin: 0 auto 20px; }
         .news-content { font-size: 16px; line-height: 1.8; color: #333; }
         .gallery { margin-top: 24px; display: flex; gap: 12px; overflow-x: auto; padding-bottom: 10px; }
-        .gallery img { height: 150px; width: 220px; border-radius: 8px; object-fit: cover; box-shadow: 0 2px 8px rgba(0,0,0,0.15); flex: 0 0 auto; cursor: pointer; transition: all 0.3s; }
+        .gallery img { height: 150px; width: auto; max-width: none; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); flex: 0 0 auto; cursor: pointer; transition: all 0.3s; }
         .gallery img:hover { transform: scale(1.05); box-shadow: 0 4px 12px rgba(0,0,0,0.25); }
         .gallery img.active { outline: 3px solid #27A4F3; }
         .footer { background: linear-gradient(135deg, #1d74bb 0%, #1665a8 100%); color: white; padding: 24px 0; margin-top: 40px; }
         @media (max-width: 768px) {
           .news-title { font-size: 22px; }
           .news-card { padding: 16px; }
-          .main-img { max-height: 300px; }
-          .gallery img { width: 150px; height: 100px; }
+          .main-img { max-height: 70vh; }
+          .gallery img { height: 100px; }
         }
       `}</style>
 
@@ -137,12 +138,7 @@ useEffect(() => {
           </div>
 
           {mainImage && (
-            <img
-              src={mainImage}
-              alt={news.Title}
-              className="main-img"
-              onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }}
-            />
+            <NewsImage mode="natural" src={mainImage} alt={news.Title} className="main-img" priority />
           )}
 
           <div
@@ -152,13 +148,14 @@ useEffect(() => {
           {news.Gallery && news.Gallery.length > 0 && (
             <div className="gallery">
               {news.Gallery.map((src, idx) => (
-                <img
+                <NewsImage
                   key={idx}
+                  mode="natural"
                   src={src}
                   alt={`Gallery ${idx + 1}`}
+                  maxWidth={600}
                   className={activeImg === idx ? 'active' : ''}
                   onClick={() => setMainImg(src, idx)}
-                  onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }}
                 />
               ))}
             </div>

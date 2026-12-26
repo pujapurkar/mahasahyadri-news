@@ -6,6 +6,10 @@
   import { translations } from '@/lib/translations';
   import { MdLogout } from "react-icons/md";
   import Image from "next/image";
+  import HeroSlider from '@/app/components/HeroSlider';
+  import NewsImage from '@/app/components/NewsImage';
+  import { imageUrl } from '@/lib/images';
+  import { imageTip, prepareImage, type PreparedImage } from '@/lib/prepareImage';
 
   interface NewsItem {
     Id: number;
@@ -38,7 +42,8 @@
     const [editId, setEditId] = useState<number | null>(null);
     const [form, setForm] = useState({ headline: '', content: '', categoryId: '0', author: '', date: '', breakingEnd: '', isHero: false });
     const [formMsg, setFormMsg] = useState({ text: '', color: 'green' });
-    const [images, setImages] = useState<File[]>([]);
+    const preparedImages = useRef<Promise<PreparedImage[]>>(Promise.resolve([]));
+    const [imageTips, setImageTips] = useState<string[]>([]);
     const [previews, setPreviews] = useState<string[]>([]);
     const [commentsModal, setCommentsModal] = useState(false);
     const [currentNewsId, setCurrentNewsId] = useState<number | null>(null);
@@ -309,7 +314,7 @@ fetch(`/api/news?category=${encodeURIComponent(apiCat)}&lang=${language}`)
     // ---- Open modal (Add or Edit) ----
     async function openModal(id?: number) {
       setFormMsg({ text: '', color: 'green' });
-      setImages([]); setPreviews([]);
+      preparedImages.current = Promise.resolve([]); setPreviews([]); setImageTips([]);
       if (id) {
       setEditId(id);
       const res = await fetch(`/api/news/${id}?admin=1`); // ← ADD ?admin=1
@@ -351,21 +356,14 @@ function getLocalDateTime() {
 }
     // ---- Handle image select ----
     function handleImages(e: React.ChangeEvent<HTMLInputElement>) {
-    const files = Array.from(e.target.files || []);
-  
-    // ✅ 300KB size check
-    const maxSize = 300 * 1024; // 300KB
-    const oversized = files.filter(f => f.size > maxSize);
-  
-    if (oversized.length > 0) {
-      alert(`❌ Image size shold be less than 300 KB!:\n${oversized.map(f => `• ${f.name} (${(f.size / 1024).toFixed(1)} KB)`).join('\n')}`);
-      e.target.value = ''; // input reset
-      return;
+      const work = Promise.all(Array.from(e.target.files || []).map(prepareImage));
+      preparedImages.current = work; // handleSubmit waits for this
+      work.then(list => {
+        if (preparedImages.current !== work) return; // a newer selection replaced this one
+        setPreviews(list.filter(p => p.size).map(p => URL.createObjectURL(p.file)));
+        setImageTips(list.map(p => imageTip(p, language)).filter((tip): tip is string => tip !== null));
+      });
     }
-
-    setImages(files);
-    setPreviews(files.map(f => URL.createObjectURL(f)));
-  }
 
     // ---- Submit news ----
     async function handleSubmit(e: React.FormEvent) {
@@ -384,7 +382,8 @@ function getLocalDateTime() {
       fd.append('breakingEnd', form.breakingEnd);
       fd.append('isHero', form.isHero ? '1' : '0');
       if (editId) fd.append('editId', String(editId));
-      images.forEach(img => fd.append('images', img));
+      setFormMsg({ text: 'अपलोड होत आहे...', color: 'blue' });
+      (await preparedImages.current).forEach(p => fd.append('images', p.file));
 
       const res = await fetch('/api/news', { method: editId ? 'PUT' : 'POST', body: fd });
       const d = await res.json();
@@ -924,100 +923,6 @@ const handleLogout = () => {
           color: #fff;
           font-size: 15px;
         }
-          /* ===== HERO SLIDER ===== */
-        .hero-slider {
-          position: relative;
-          width: 100%;
-          margin: 10px 0 14px;
-          border-radius: 12px;
-          overflow: hidden;
-          box-shadow: 0 10px 40px rgba(0,0,0,0.2);
-          background: #000;
-          aspect-ratio: 16/9;
-        }
-        .slide {
-          position: absolute;
-          inset: 0;
-          width: 100%;
-          height: 100%;
-          opacity: 0;
-          transition: opacity 0.6s ease-in-out;
-          pointer-events: none;
-        }
-        .slide.active { opacity: 1; pointer-events: auto; }
-        .slide img { width: 100%; height: 100%; object-fit: cover; }
-        .slide-overlay {
-          position: absolute;
-          bottom: 0; left: 0; right: 0;
-          background: linear-gradient(transparent, rgba(0,0,0,0.75));
-          padding: 14px 12px 10px;
-          color: white;
-        }
-        .slide-title {
-          font-size: 15px;
-          font-weight: 700;
-          margin-bottom: 4px;
-          text-shadow: 2px 2px 8px rgba(0,0,0,0.6);
-          display: -webkit-box;
-          -webkit-line-clamp: 2;
-          -webkit-box-orient: vertical;
-          overflow: hidden;
-        }
-        .slide-description {
-          font-size: 11px;
-          opacity: 0.9;
-          max-height: 2.8em;
-          overflow: hidden;
-          display: -webkit-box;
-          -webkit-line-clamp: 2;
-          -webkit-box-orient: vertical;
-        }
-        .slider-controls {
-          position: absolute;
-          top: 50%;
-          left: 0; right: 0;
-          display: flex;
-          justify-content: space-between;
-          transform: translateY(-50%);
-          padding: 0 8px;
-          pointer-events: none;
-          z-index: 5;
-        }
-        .slider-btn {
-          pointer-events: auto;
-          background: rgba(0,0,0,0.45);
-          border: none;
-          color: white;
-          width: 34px;
-          height: 34px;
-          border-radius: 50%;
-          font-size: 18px;
-          cursor: pointer;
-          transition: 0.3s;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-        }
-        .slider-btn:hover { background: rgba(255,255,255,0.9); color: black; }
-        .slider-dots {
-          position: absolute;
-          bottom: 8px;
-          left: 50%;
-          transform: translateX(-50%);
-          display: flex;
-          gap: 6px;
-          z-index: 6;
-        }
-        .dot {
-          width: 8px;
-          height: 8px;
-          border-radius: 50%;
-          background: rgba(255,255,255,0.5);
-          cursor: pointer;
-          transition: 0.3s;
-          border: none;
-        }
-        .dot.active { background: #fff; transform: scale(1.3); }
 
           .control-bar { display: flex; justify-content: space-between; align-items: center; margin: 10px 0 16px; gap: 8px; flex-wrap: wrap; }
           .btn-add-news { background: linear-gradient(135deg, #27A4F3 0%, #1e88d4 100%); color: white; border: none; padding: 10px 18px; border-radius: 999px; font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 15px rgba(39,164,243,0.35); white-space: nowrap; }
@@ -1029,7 +934,7 @@ const handleLogout = () => {
           .news-card { background: white; border-radius: 16px; box-shadow: 0 4px 25px rgba(0,0,0,0.1); display: grid; grid-template-columns: 320px 1fr; gap: 20px; padding: 20px; width: 100%; transition: transform 0.3s, box-shadow 0.3s; overflow: hidden; }
           .news-card:hover { transform: translateY(-4px); box-shadow: 0 8px 35px rgba(0,0,0,0.15); }
           .news-image-container { width: 100%; height: 240px; overflow: hidden; border-radius: 12px; background: #f0f0f0; position: relative; }
-          .news-main-image { width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s; }
+          .news-main-image { transition: transform 0.3s; }
           .news-card:hover .news-main-image { transform: scale(1.05); }
           .news-content-area { display: flex; flex-direction: column; justify-content: space-between; min-height: 240px; }
           .news-category { display: inline-block; background: linear-gradient(135deg, #27A4F3 0%, #1e88d4 100%); color: white; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; margin-bottom: 10px; width: fit-content; }
@@ -1096,10 +1001,9 @@ const handleLogout = () => {
           .form-control:focus { outline: none; border-color: #27A4F3; box-shadow: 0 0 0 2px rgba(39,164,243,0.15); }
           .file-upload-label { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border: 2px dashed #27A4F3; border-radius: 8px; cursor: pointer; color: #27A4F3; font-weight: 600; font-size: 13px; }
           .image-preview { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
-          .image-preview img { width: 70px; height: 70px; border-radius: 6px; object-fit: cover; }
+          .image-preview img { height: 90px; width: auto; max-width: 100%; border-radius: 6px; object-fit: contain; }
           @media (min-width: 768px) {
            .site-title { font-size: 22px; justify-content: flex-start; }
-            .hero-slider { margin: 20px 0 24px; aspect-ratio: 16/8; }
             .categories { overflow-x: visible; flex-wrap: wrap; }
             .main-layout { grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); gap: 24px; }
             .modal-content { border-radius: 16px; width: 94%; max-width: 720px; height: auto; max-height: 90vh; }
@@ -1155,7 +1059,7 @@ const handleLogout = () => {
                 onClick={() => { router.push(`/admin/news/${item.Id}?admin=1`); setShowSearchResults(false); setSearchQuery(''); }}
               >
                 {item.Gallery?.[0] ? (
-                  <img src={item.Gallery[0]} className="search-item-img" alt="" onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }} />
+                  <img src={imageUrl(item.Gallery[0], 160)} className="search-item-img" alt="" onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }} />
                 ) : (
                   <div className="search-item-img" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>📷</div>
                 )}
@@ -1346,34 +1250,24 @@ const handleLogout = () => {
         
         <div className="container">
           {/* Hero Slider */}
-          <div className="hero-slider">
-            {sliderNews.map((item, i) => (
-              <div key={item.Id} className={`slide ${i === currentSlide ? 'active' : ''}`}
-                onClick={() => router.push(`/admin/news/${item.Id}?admin=1`)} style={{ cursor: 'pointer' }}>
-                <img src={item.HeroImage} alt={item.Title} onError={e => { (e.target as HTMLImageElement).src = '/images/no-image.jpg'; }} />
-                <div className="slide-overlay">
-                  <div className="slide-title">
-  {language === 'en' && translatedSlider[item.Id] ? translatedSlider[item.Id].title : item.Title}
-</div>
-<div className="slide-description">
-  {language === 'en' && translatedSlider[item.Id] ? translatedSlider[item.Id].excerpt : item.Excerpt}
-</div>
-<div style={{ display: 'flex', gap: '18px', marginTop: '10px', fontSize: '14px' }}>
-  🏷️ {categoryMap[item.Category] || item.Category} &nbsp; 📅 {item.TimeAgo} &nbsp; 👤 {item.Author}
-</div>
-                </div>
-              </div>
-            ))}
-            <div className="slider-controls">
-              <button className="slider-btn" onClick={() => { clearInterval(sliderIntervalRef.current); setCurrentSlide(p => (p - 1 + sliderNews.length) % sliderNews.length); }}>&#10094;</button>
-              <button className="slider-btn" onClick={() => { clearInterval(sliderIntervalRef.current); setCurrentSlide(p => (p + 1) % sliderNews.length); }}>&#10095;</button>
-            </div>
-            <div className="slider-dots">
-              {sliderNews.map((_, i) => (
-                <button key={i} className={`dot ${i === currentSlide ? 'active' : ''}`} onClick={() => setCurrentSlide(i)} />
-              ))}
-            </div>
-          </div>
+          <HeroSlider
+          slides={sliderNews.map(item => {
+            const tr = language === 'en' ? translatedSlider[item.Id] : undefined;
+            return {
+              id: item.Id,
+              image: item.HeroImage,
+              title: tr ? tr.title : item.Title,
+              excerpt: tr ? tr.excerpt : item.Excerpt,
+              category: categoryMap[item.Category] || item.Category,
+              time: item.TimeAgo,
+              author: item.Author,
+            };
+          })}
+          current={currentSlide}
+          language={language}
+          onSelect={i => { clearInterval(sliderIntervalRef.current); setCurrentSlide(i); }}
+          onOpen={id => router.push(`/admin/news/${id}?admin=1`)}
+        />
 
           {/* Control Bar */}
           <div className="control-bar">
@@ -1445,12 +1339,7 @@ const handleLogout = () => {
                   {/* Image Container */}
                   <div className="news-image-container">
                     {item.Gallery?.[0] ? (
-                      <img 
-                        src={item.Gallery[0]} 
-                        alt={item.Title} 
-                        className="news-main-image"
-                        onError={e => { (e.target as HTMLImageElement).src = '/images/placeholder.jpg'; }} 
-                      />
+                      <NewsImage src={item.Gallery[0]} alt={item.Title} sizes="(max-width: 640px) 100vw, 320px" className="news-main-image" />
                     ) : (
                       <div
             onMouseEnter={() => setHover(true)}
@@ -1822,6 +1711,9 @@ const handleLogout = () => {
                       {previews.map((src, i) => <img key={i} src={src} alt="" />)}
                     </div>
                   )}
+                  {imageTips.map(tip => (
+                    <p key={tip} style={{ marginTop: '8px', fontSize: '13px', color: '#b26a00' }}>⚠️ {tip}</p>
+                  ))}
                 </div>
                 <div className="form-group">
                   <label className="form-label">{language === 'mr' ? 'लेखकाचे नाव' : 'Author'}</label>

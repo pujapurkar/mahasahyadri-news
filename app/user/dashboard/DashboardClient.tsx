@@ -5,6 +5,9 @@ import { getMarathiDate, getRelativeTime, parseGallery, truncateText, toMarathiD
 import { useLanguage } from '@/lib/LanguageContext';
 import { getCurrentDate } from '@/lib/utils';
 import { translations } from '@/lib/translations';
+import HeroSlider from '@/app/components/HeroSlider';
+import NewsImage from '@/app/components/NewsImage';
+import { imageUrl } from '@/lib/images';
 
 
 interface NewsItem {
@@ -638,100 +641,6 @@ async function translateSearchResults(items: NewsItem[]) {
           font-size: 15px;
         }
 
-        /* ===== HERO SLIDER ===== */
-        .hero-slider {
-          position: relative;
-          width: 100%;
-          margin: 10px 0 14px;
-          border-radius: 12px;
-          overflow: hidden;
-          box-shadow: 0 10px 40px rgba(0,0,0,0.2);
-          background: #000;
-          aspect-ratio: 2 / 1;
-        }
-        .slide {
-          position: absolute;
-          inset: 0;
-          width: 100%;
-          height: 100%;
-          opacity: 0;
-          transition: opacity 0.6s ease-in-out;
-          pointer-events: none;
-        }
-        .slide.active { opacity: 1; pointer-events: auto; }
-       .slide img { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; }
-        .slide-overlay {
-          position: absolute;
-          bottom: 0; left: 0; right: 0;
-          background: linear-gradient(transparent, rgba(0,0,0,0.75));
-          padding: 14px 12px 10px;
-          color: white;
-        }
-        .slide-title {
-          font-size: 15px;
-          font-weight: 700;
-          margin-bottom: 4px;
-          text-shadow: 2px 2px 8px rgba(0,0,0,0.6);
-          display: -webkit-box;
-          -webkit-line-clamp: 2;
-          -webkit-box-orient: vertical;
-          overflow: hidden;
-        }
-        .slide-description {
-          font-size: 11px;
-          opacity: 0.9;
-          max-height: 2.8em;
-          overflow: hidden;
-          display: -webkit-box;
-          -webkit-line-clamp: 2;
-          -webkit-box-orient: vertical;
-        }
-        .slider-controls {
-          position: absolute;
-          top: 50%;
-          left: 0; right: 0;
-          display: flex;
-          justify-content: space-between;
-          transform: translateY(-50%);
-          padding: 0 8px;
-          pointer-events: none;
-          z-index: 5;
-        }
-        .slider-btn {
-          pointer-events: auto;
-          background: rgba(0,0,0,0.45);
-          border: none;
-          color: white;
-          width: 34px;
-          height: 34px;
-          border-radius: 50%;
-          font-size: 18px;
-          cursor: pointer;
-          transition: 0.3s;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-        }
-        .slider-btn:hover { background: rgba(255,255,255,0.9); color: black; }
-        .slider-dots {
-          position: absolute;
-          bottom: 8px;
-          left: 50%;
-          transform: translateX(-50%);
-          display: flex;
-          gap: 6px;
-          z-index: 6;
-        }
-        .dot {
-          width: 8px;
-          height: 8px;
-          border-radius: 50%;
-          background: rgba(255,255,255,0.5);
-          cursor: pointer;
-          transition: 0.3s;
-          border: none;
-        }
-        .dot.active { background: #fff; transform: scale(1.3); }
 
         /* ===== CATEGORIES — FIXED: horizontal scroll, no wrap on mobile ===== */
         .categories {
@@ -799,16 +708,13 @@ async function translateSearchResults(items: NewsItem[]) {
 
         .news-image-container {
           width: 100%;
-          height: 180px;
+          aspect-ratio: 4 / 3;
           overflow: hidden;
           border-radius: 10px;
           background: #f0f0f0;
           position: relative;
         }
-       .news-main-image { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; transition: transform 0.3s; }
-  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
-  filter: blur(18px) brightness(0.8); transform: scale(1.15);
-}
+        .news-main-image { transition: transform 0.3s; }
         .news-card:hover .news-main-image { transform: scale(1.04); }
 
         .news-content-area {
@@ -930,15 +836,11 @@ async function translateSearchResults(items: NewsItem[]) {
           .news-content-area { min-height: 160px; }
           .news-title { font-size: 18px; }
           .site-title { font-size: 18px; }
-          .slide-title { font-size: 18px; }
-          .slide-description { font-size: 12px; }
         }
 
         @media (min-width: 768px) {
-         .slide img { width: 100%; height: 100%; object-fit: fill; }
           .site-title { font-size: 22px; }
           .site-logo { height: 70px; }
-          .hero-slider { margin: 20px 0 24px; }
           .categories { flex-wrap: wrap; overflow-x: visible; }
           .main-layout { grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); gap: 24px; }
           .news-card {
@@ -949,8 +851,6 @@ async function translateSearchResults(items: NewsItem[]) {
           .news-image-container { height: 210px; }
           .news-content-area { min-height: 210px; }
           .news-title { font-size: 20px; }
-          .slide-title { font-size: 20px; }
-          .slide-description { font-size: 13px; }
           .breaking-label { min-width: 120px; }
         }
         .search-bar-wrapper {
@@ -1086,7 +986,7 @@ async function translateSearchResults(items: NewsItem[]) {
                 onClick={() => { router.push(`/user/news/${item.Id}`); setShowSearchResults(false); setSearchQuery(''); }}
               >
                 {item.Gallery?.[0] ? (
-                  <img src={item.Gallery[0]} className="search-item-img" alt="" onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }} onContextMenu={(e) => e.preventDefault()} draggable={false} />
+                  <img src={imageUrl(item.Gallery[0], 160)} className="search-item-img" alt="" onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }} onContextMenu={(e) => e.preventDefault()} draggable={false} />
                 ) : (
                   <div className="search-item-img" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px' }}>📷</div>
                 )}
@@ -1142,57 +1042,24 @@ async function translateSearchResults(items: NewsItem[]) {
 
       <div className="container">
         {/* ===== HERO SLIDER ===== */}
-        <div className="hero-slider">
-          {sliderNews.map((item, i) => (
-            <div
-              key={item.Id}
-              className={`slide ${i === currentSlide ? 'active' : ''}`}
-              onClick={() => router.push(`/user/news/${item.Id}`)}
-              style={{ cursor: 'pointer' }}
-            >
- <img
-  src={item.HeroImage || '/images/Mahasahyadri.png'}
-  alt={item.Title}
-  onLoad={e => {
-    const img = e.currentTarget;
-    if (img.naturalWidth / img.naturalHeight < 0.6) img.style.objectFit = 'contain';
-  }}
-  onError={e => { (e.target as HTMLImageElement).src = '/images/Mahasahyadri.png'; }}
-  onContextMenu={(e) => e.preventDefault()}
-  draggable={false}
-/>
-              <img
-                src={item.HeroImage || '/images/Mahasahyadri.png'}
-                alt={item.Title}
-                onError={e => { (e.target as HTMLImageElement).src = '/images/Mahasahyadri.png'; }}
-                onContextMenu={(e) => e.preventDefault()}
-                draggable={false}
-              />
-              <div className="slide-overlay">
-                <div className="slide-title">
-  {language === 'en' && translatedSlider[item.Id] ? translatedSlider[item.Id].title : item.Title}
-</div>
-<div className="slide-description">
-  {language === 'en' && translatedSlider[item.Id] ? translatedSlider[item.Id].excerpt : item.Excerpt}
-</div>
-                <div style={{ display: 'flex', gap: '12px', marginTop: '8px', fontSize: '12px', flexWrap: 'wrap' }}>
-                  🏷️ {categoryMap[item.Category] || item.Category} &nbsp;
-                  📅 {item.TimeAgo} &nbsp;
-                  👤 {item.Author}
-                </div>
-              </div>
-            </div>
-          ))}
-          <div className="slider-controls">
-            <button className="slider-btn" onClick={() => { clearInterval(sliderIntervalRef.current); setCurrentSlide(p => (p - 1 + sliderNews.length) % sliderNews.length); }}>&#10094;</button>
-            <button className="slider-btn" onClick={() => { clearInterval(sliderIntervalRef.current); setCurrentSlide(p => (p + 1) % sliderNews.length); }}>&#10095;</button>
-          </div>
-          <div className="slider-dots">
-            {sliderNews.map((_, i) => (
-              <button key={i} className={`dot ${i === currentSlide ? 'active' : ''}`} onClick={() => setCurrentSlide(i)} />
-            ))}
-          </div>
-        </div>
+        <HeroSlider
+          slides={sliderNews.map(item => {
+            const tr = language === 'en' ? translatedSlider[item.Id] : undefined;
+            return {
+              id: item.Id,
+              image: item.HeroImage,
+              title: tr ? tr.title : item.Title,
+              excerpt: tr ? tr.excerpt : item.Excerpt,
+              category: categoryMap[item.Category] || item.Category,
+              time: item.TimeAgo,
+              author: item.Author,
+            };
+          })}
+          current={currentSlide}
+          language={language}
+          onSelect={i => { clearInterval(sliderIntervalRef.current); setCurrentSlide(i); }}
+          onOpen={id => router.push(`/user/news/${id}`)}
+        />
 
         {/* ===== CATEGORY PILLS ===== */}
         <div className="categories">
@@ -1234,14 +1101,7 @@ async function translateSearchResults(items: NewsItem[]) {
                 {/* Image */}
                 <div className="news-image-container">
                   {item.Gallery?.[0] ? (
-                    <img 
-                      src={item.Gallery[0]} 
-                      alt={item.Title} 
-                      className="news-main-image"
-                      onError={e => { (e.target as HTMLImageElement).src = '/images/placeholder.jpg'; }} 
-                      onContextMenu={(e) => e.preventDefault()}
-                      draggable={false}
-                    />
+                    <NewsImage src={item.Gallery[0]} alt={item.Title} sizes="(max-width: 640px) 100vw, 320px" className="news-main-image" />
                   ) : (
                     <div style={{ 
                       width: '100%', height: '100%',

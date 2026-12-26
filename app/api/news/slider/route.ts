@@ -27,7 +27,7 @@ export async function GET(request: Request) {
         Category: r.CategoryName || 'विविध',
         Author: r.Author,
         TimeAgo: getRelativeTime(r.PublishDate, lang),
-        HeroImage: gallery[0] || '/images/no-image.jpg',
+        HeroImage: gallery[0] || '/images/Mahasahyadri.png',
       };
     });
 

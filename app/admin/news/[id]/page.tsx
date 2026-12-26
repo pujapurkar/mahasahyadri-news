@@ -1,4 +1,5 @@
 'use client';
+import NewsImage from '@/app/components/NewsImage';
 
 import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
@@ -202,6 +203,9 @@ function shareTo(type: 'whatsapp' | 'facebook' | 'x' | 'copy') {
       body { font-family: 'Mukta', 'Poppins', sans-serif; }
       * { box-sizing: border-box; }
       .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+      .main-img { max-height: 80vh; margin: 0 auto 20px; border-radius: 10px; }
+      .gallery-thumb { height: 120px; max-width: none; border-radius: 8px; cursor: pointer; flex: 0 0 auto; }
+      .gallery-thumb.active { border: 3px solid #27A4F3; }
       .footer { background: linear-gradient(135deg, #1d74bb 0%, #1665a8 100%); color: white; padding: 24px 0 18px; margin-top: 24px; font-size: 13px; }
       .footer-links { padding: 16px 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 25px; flex-wrap: wrap; font-size: 15px; }
       .footer-links a { color: #fff; text-decoration: none; }
@@ -310,16 +314,7 @@ function shareTo(type: 'whatsapp' | 'facebook' | 'x' | 'copy') {
 
 
             {mainImage && (
-              <img
-                src={mainImage}
-                style={{
-                  width: '100%',
-                  maxHeight: '500px',
-                  objectFit: 'cover',
-                  borderRadius: '10px',
-                  marginBottom: '20px'
-                }}
-              />
+              <NewsImage mode="natural" src={mainImage} alt={news.Title} className="main-img" priority />
             )}
 
 
@@ -347,18 +342,14 @@ function shareTo(type: 'whatsapp' | 'facebook' | 'x' | 'copy') {
 
                 {news.Gallery.map((src, idx) => (
 
-                  <img
+                  <NewsImage
                     key={idx}
+                    mode="natural"
                     src={src}
+                    alt={`${news.Title} - ${idx + 1}`}
+                    maxWidth={600}
+                    className={`gallery-thumb ${activeImg === idx ? 'active' : ''}`}
                     onClick={() => setMainImg(src, idx)}
-                    style={{
-                      height: '120px',
-                      width: '180px',
-                      objectFit: 'cover',
-                      borderRadius: '8px',
-                      cursor: 'pointer',
-                      border: activeImg === idx ? '3px solid #27A4F3' : ''
-                    }}
                   />
 
                 ))}

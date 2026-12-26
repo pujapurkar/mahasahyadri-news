@@ -5,6 +5,7 @@ import { formatDate, getCurrentDate } from '@/lib/utils';
 import { useLanguage } from '@/lib/LanguageContext';
 import { translations } from '@/lib/translations';
 import CommentsSection from '@/app/components/CommentsSection';
+import NewsImage from '@/app/components/NewsImage';
 
 interface NewsDetail {
   Id: number;
@@ -164,7 +165,7 @@ function shareTo(type: 'whatsapp' | 'facebook' | 'x' | 'copy') {
         .news-title { font-size: 28px; font-weight: 700; margin-bottom: 12px; line-height: 1.3; color: #111; }
         .news-meta { color: #666; margin-bottom: 20px; font-size: 14px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
        
-        .main-img { display: block; width: 100%; height: 500px; object-fit: cover; object-position: center; margin: 0 auto 20px; border-radius: 12px; }
+        .main-img { max-height: 80vh; margin: 0 auto 20px; border-radius: 12px; }
 
 .share-wrap { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin: 16px 0 0; }
 .share-row { display: flex; flex-direction: row; align-items: center; flex-wrap: nowrap; gap: 10px; }
@@ -181,7 +182,7 @@ function shareTo(type: 'whatsapp' | 'facebook' | 'x' | 'copy') {
 .share-opt.cp { background: #607d8b; }
         .news-content { font-size: 18px; line-height: 1.8; color: #333; white-space: pre-wrap; }
         .gallery { margin-top: 24px; display: flex; gap: 12px; overflow-x: auto; padding-bottom: 10px; }
-        .gallery img { height: 150px; width: 220px; border-radius: 8px; object-fit: cover; box-shadow: 0 2px 8px rgba(0,0,0,0.15); flex: 0 0 auto; cursor: pointer; transition: all 0.3s; }
+        .gallery img { height: 150px; width: auto; max-width: none; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); flex: 0 0 auto; cursor: pointer; transition: all 0.3s; }
         .gallery img:hover { transform: scale(1.05); box-shadow: 0 4px 12px rgba(0,0,0,0.25); }
         .gallery img.active { outline: 3px solid #27A4F3; }
         .footer { background: linear-gradient(135deg, #1d74bb 0%, #1665a8 100%); color: white; padding: 24px 0 18px; margin-top: 24px; font-size: 13px; }
@@ -197,8 +198,8 @@ function shareTo(type: 'whatsapp' | 'facebook' | 'x' | 'copy') {
         @media (max-width: 768px) {
           .news-title { font-size: 22px; }
           .news-card { padding: 16px; }
-          .main-img { max-height: 420px; }
-          .gallery img { width: 150px; height: 100px; }
+          .main-img { max-height: 70vh; }
+          .gallery img { height: 100px; }
           .news-content { font-size: 16px; }
         }
       `}</style>
@@ -244,12 +245,7 @@ function shareTo(type: 'whatsapp' | 'facebook' | 'x' | 'copy') {
           </div>
 
           {mainImage && (
-            <img
-              src={mainImage}
-              alt={news.Title}
-              className="main-img"
-              onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }}
-            />
+            <NewsImage mode="natural" src={mainImage} alt={news.Title} className="main-img" priority />
           )}
         
 
@@ -263,13 +259,14 @@ function shareTo(type: 'whatsapp' | 'facebook' | 'x' | 'copy') {
           {news.Gallery && news.Gallery.length > 0 && (
             <div className="gallery">
               {news.Gallery.map((src, idx) => (
-                <img
+                <NewsImage
                   key={idx}
+                  mode="natural"
                   src={src}
                   alt={`${news.Title} - ${idx + 1}`}
+                  maxWidth={600}
                   className={activeImg === idx ? 'active' : ''}
                   onClick={() => setMainImg(src, idx)}
-                  onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }}
                 />
               ))}
             </div>
